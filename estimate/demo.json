@@ -1,0 +1,7 @@
+{
+  "room":"Гостиная","length":5,"width":4,"height":2.7,"openings":4.6,"demo":true,
+  "works":[
+    {"name":"Грунтование стен","surface":"walls","material":"Грунтовка","unit":"л","rate":0.12,"waste":5,"price":150,"hours":0.08,"wage":600,"date":"2025-01-15","source":"Демо • условные данные"},
+    {"name":"Окраска стен","surface":"walls","material":"Краска на два слоя","unit":"л","rate":0.25,"waste":10,"price":450,"hours":0.3,"wage":700,"date":"2025-01-15","source":"Демо • условные данные"}
+  ]
+}

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>OmniGuard · Смета на отделку</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152e32;--muted:#526c70;--green:#006954;--line:#dce4e4}
+body{margin:0;color:var(--ink);background:#f3f6f5;font:15px/1.45 system-ui,sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1220px;margin:auto;padding:0 28px}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+header .wrap{padding-block:16px}
+strong{font-size:20px;letter-spacing:-.7px}
+h1{font-size:clamp(28px,4vw,40px);margin:0;letter-spacing:-1.6px}
+h2{font-size:20px;margin:0;letter-spacing:-.6px}
+h3{font-size:16px;margin:0}
+p{margin:6px 0;color:var(--muted)}
+.intro{margin:32px 0 22px}
+button,input,select{font:inherit;color:inherit;border:1px solid #cbd7d6;border-radius:8px;background:white;padding:10px 12px}
+button,a{cursor:pointer;font-size:14px;font-weight:600;color:var(--green)}
+button:hover{background:#e8f4f0}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--green);color:white;border-color:transparent}
+.primary:hover{background:#005441}
+input,select{width:100%;margin-top:5px;font-weight:500;color:var(--ink);font-size:16px}
+:focus-visible{outline:3px solid #16b294;outline-offset:1px}
+label{color:var(--muted);font-size:13px;font-weight:500}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:22px;align-items:start;padding-bottom:70px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.full{grid-column:1/-1}
+.two{grid-column:span 2}
+.badge{background:#fff0c8;color:#785109;font-weight:600;font-size:13px;padding:6px 12px;border-radius:8px}
+.step{font-size:13px;color:var(--green);background:#ddf6ed;border-radius:7px;padding:5px 9px}
+.band:empty{display:none}
+.band{border-radius:8px;background:#edf7f4;padding:12px 14px;color:#0c6255;font-size:14px;margin-top:16px}
+.tools{margin:26px 0 16px}
+.remove{color:#964638;border:0;padding:6px}
+.wide{width:100%}
+aside{position:sticky;top:16px;min-width:0}
+.sum{background:#143338;color:white;border:0;padding:24px}
+.sum p{color:#bad3d2;font-size:14px}
+#total{font-size:clamp(23px,2.4vw,32px);font-weight:650;letter-spacing:-1px;margin:2px 0 15px}
+.line{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
+.sum .line{font-size:14px;color:#dcf0ed}
+b{font-variant-numeric:tabular-nums}
+hr{border:0;border-top:1px solid #ffffff38;margin:18px 0}
+#excel{background:#85ebbd;border:0;padding:14px;margin-top:12px;color:#103d34;font-size:16px}
+#excel:hover{background:#b4ffdc}
+#error{color:#ffcca7}
+small{font-size:13px}
+summary{cursor:pointer;font-weight:600}
+details p{font-size:14px;margin-top:12px}
+#notice{color:#8c431b;margin-bottom:12px}
+body,button{overflow-wrap:anywhere}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:minmax(0,1fr) 292px}}
+@media(max-width:760px){.layout{display:flex;flex-direction:column;gap:0}.layout>*{width:100%}aside{position:static;order:-1}.wrap{padding:0 14px}.card{padding:16px}.intro{margin:20px 0 16px}aside details{display:none}.flex{gap:8px}header button{padding:8px}strong{font-size:18px}.grid{gap:12px 8px}input,select{padding:10px 7px}.line{margin:5px 0}#total{margin-bottom:5px}.sum hr{margin:10px 0}label{display:flex;flex-direction:column;justify-content:end}}
+</style>
+<header><div class="wrap flex between">
+<strong class="flex"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#006954"/><path d="M7 25V7H25V25H19M7 16H13M18 7V16H25" stroke="#99ffd5" stroke-width="2.5" fill="none"/></svg>OmniGuard</strong>
+<div class="flex"><button id="demo">Пример</button><button class="primary" id="fresh">+ Новая смета</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div class="flex"><h1>Смета на отделку</h1><span class="badge" id="flag">Демо · условные цены и расход</span></div>
+<p id="hint">Проверьте расчёт на примере или начните с пустой комнаты.</p>
+</div>
+<div class="layout">
+<section>
+<div class="card">
+<div class="flex"><b class="step">01</b><h2>Прямоугольная комната</h2></div>
+<div class="grid" id="room"></div>
+<div class="band flex between" id="areas"></div>
+</div>
+<div class="flex between tools">
+<div class="flex"><b class="step">02</b><h2>Работы и материалы</h2></div>
+<div class="flex"><a href="/sample.csv" download>Образец CSV</a><button id="import">Импорт цен</button><input id="csv" type="file" accept=".csv" hidden></div>
+</div>
+<p><small>CSV (UTF-8, разделитель «;») обновляет цены, ставки, даты и источники по названию работы. Сверьте материал и единицу измерения.</small></p>
+<div id="notice" role="status"></div>
+<div id="works"></div>
+<button class="wide" id="add">+ Добавить работу</button>
+<p><small>Данные хранятся до перезагрузки страницы. Для сохранения скачайте Excel.</small></p>
+</section>
+<aside>
+<div class="card sum">
+<div class="flex between"><h2>Итого</h2><svg width="36" height="26" aria-hidden="true"><path stroke="#85ebbd" stroke-width="3" d="M1 4H35M1 13H24M1 22H14"/></svg></div>
+<div id="figures" aria-live="polite"></div>
+<p id="error" role="alert"></p>
+<button class="wide" id="excel" disabled>Скачать Excel ↓</button>
+<p id="status"></p>
+</div>
+<details open class="card" id="help"><summary>Как считаем</summary>
+<p>Стены = 2 × (длина + ширина) × высота − площадь всех окон и дверей. Пол и потолок = длина × ширина.</p>
+<p>Количество = площадь × расход × (1 + запас / 100). Укажите суммарный расход на все слои. Фасовка не учитывается.</p>
+<p>Человеко-часы = площадь × время на м². Умножаем их на ставку, материал — на цену за единицу. Каждый результат округляем до сотых.</p>
+<p>Для реальной сметы укажите расход по данным производителя и свои трудозатраты.</p>
+</details>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const rub=n=>fmt(n)+' ₽';
+let state, revision=0, timer, dirty=false;
+async function request(path,data,kind='application/json'){
+ const r=await fetch(path,data===undefined?{}:{method:'POST',headers:{'Content-Type':kind},body:data});
+ if(!r.ok)throw Error((await r.json()).error||'Проверьте данные');
+ return path==='/excel'?r.blob():r.json();
+}
+function emptyWork(){return {surface:'walls',name:'',material:'',unit:'',rate:'',waste:'',price:'',hours:'',wage:'',source:'',date:''}}
+function field(grid,obj,key,label,span='',type='number'){
+ const wrap=document.createElement('label');
+ wrap.className=span;wrap.textContent=label;
+ const el=document.createElement(type==='select'?'select':'input');
+ if(type==='select'){
+  for(const [k,v] of Object.entries({walls:'Стены',floor:'Пол',ceiling:'Потолок'}))el.add(new Option(v,k));
+ }else if(type==='number')el.inputMode='decimal';
+ else el.type=type;
+ el.name=key;el.value=obj[key];el.required=true;
+ el.oninput=()=>{obj[key]=type==='number'?el.value.trim().replace(',','.'):el.value;dirty=true;update()};
+ wrap.append(el);grid.append(wrap);
+}
+function render(){
+ $('flag').hidden=!state.demo;
+ $('hint').textContent=state.demo?'Все значения учебные, включая цены и трудозатраты. Для своего объекта выберите «Новая смета».':'Введите замеры и свои расценки. Все поля обязательны.';
+ const g=$('room');g.replaceChildren();
+ field(g,state,'room','Название помещения','full','text');
+ for(const [k,l] of Object.entries({length:'Длина, м',width:'Ширина, м',height:'Высота, м',openings:'Проёмы, м²'}))field(g,state,k,l);
+ $('add').disabled=state.works.length>=100;
+ $('works').replaceChildren();
+ state.works.forEach((w,i)=>{
+  const box=document.createElement('article');box.className='card';
+  box.innerHTML='<div class="flex between"><h3>Работа '+(i+1)+'</h3><button class="remove">Удалить</button></div><div class="grid"></div><div class="band" id="row'+i+'"></div>';
+  const del=box.querySelector('button');del.hidden=state.works.length===1;
+  del.onclick=()=>{state.works.splice(i,1);dirty=true;render()};
+  const grid=box.querySelector('.grid');
+  field(grid,w,'name','Название работы','two','text');
+  field(grid,w,'surface','Поверхность','two','select');
+  field(grid,w,'material','Материал','two','text');
+  field(grid,w,'unit','Ед. (л, кг…)','','text');
+  field(grid,w,'rate','Расход, ед./м²');
+  field(grid,w,'waste','Запас, %');
+  field(grid,w,'price','Цена, ₽/ед.');
+  field(grid,w,'hours','Время, чел·ч/м²');
+  field(grid,w,'wage','Ставка, ₽/ч');
+  field(grid,w,'source','Источник расценок','two','text');
+  field(grid,w,'date','Дата цен','two','date');
+  $('works').append(box);
+ });
+ update();
+}
+function update(){
+ const rev=++revision;clearTimeout(timer);
+ $('excel').disabled=true;$('figures').textContent='…';$('error').textContent='';$('status').textContent='';
+ $('areas').textContent='';document.querySelectorAll('article .band').forEach(el=>el.hidden=true);
+ timer=setTimeout(async()=>{
+  try{
+   const r=await request('/calculate',JSON.stringify(state));
+   if(rev!==revision)return;
+   $('areas').textContent='Стены '+fmt(r.walls)+' м²   ·   Пол и потолок по '+fmt(r.floor)+' м²';
+   r.rows.forEach((row,i)=>{
+    const el=$('row'+i);el.hidden=false;
+    el.textContent=fmt(row.area)+' м² · '+fmt(row.qty)+' '+state.works[i].unit+' за '+rub(row.cost)+' · '+fmt(row.time)+' чел·ч за '+rub(row.labor)+' · Всего '+rub(row.total);
+   });
+   $('figures').innerHTML='<div id="total"></div><div class="line">Материалы<b></b></div><div class="line">Работа<b></b></div><hr><div class="line">Трудозатраты<b></b></div>';
+   $('total').textContent=rub(r.total);
+   $('figures').querySelectorAll('b').forEach((el,i)=>el.textContent=[rub(r.cost),rub(r.labor),fmt(r.time)+' чел·ч'][i]);
+   $('excel').disabled=false;
+   $('status').textContent=state.demo?'Демо · условные данные':'С формулами и источниками цен';
+  }catch(e){if(rev===revision){$('figures').textContent='—';$('error').textContent=e.message}}
+ },220);
+}
+async function start(demo){
+ if(dirty&&!confirm('Заменить текущую смету? Изменения будут потеряны.'))return;
+ try{
+  state=demo?await request('/demo'):{room:'',length:'',width:'',height:'',openings:0,demo:false,works:[emptyWork()]};
+  dirty=false;$('notice').textContent='';render();
+ }catch(e){$('error').textContent=e.message}
+}
+$('fresh').onclick=()=>start(false);$('demo').onclick=()=>start(true);
+$('add').onclick=()=>{if(state&&state.works.length<100){state.works.push(emptyWork());dirty=true;render();$('works').lastChild.querySelector('input').focus()}};
+$('import').onclick=()=>$('csv').click();
+$('csv').onchange=async e=>{
+ const file=e.target.files[0];if(!file||!state)return;e.target.value='';
+ const rev=revision;
+ try{
+  const {prices}=await request('/prices',file,'text/csv');
+  if(revision!==rev)throw Error('Смета изменилась. Повторите импорт.');
+  const find=w=>prices.find(p=>p.name.trim()===w.name.trim());
+  const matched=state.works.filter(find);
+  if(!matched.length)throw Error('Нет совпадений. Проверьте названия работ.');
+  if(!confirm('Обновить расценки для '+matched.length+' из '+state.works.length+' работ?'))return;
+  for(const w of matched){
+   const {price,wage,date,source}=find(w);Object.assign(w,{price,wage,date,source});
+   if(/демо|условн|demo/i.test(source))state.demo=true;
+  }
+  dirty=true;render();$('notice').textContent='Обновлено работ — '+matched.length+' из '+state.works.length+'. Проверьте единицы и расход.';
+ }catch(err){$('notice').textContent=err.message}
+};
+$('excel').onclick=async()=>{
+ const rev=revision;$('excel').disabled=true;
+ try{
+  const blob=await request('/excel',JSON.stringify(state));
+  if(revision!==rev)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=state.demo?'Смета-демо.xlsx':'Смета.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ }catch(e){$('error').textContent=e.message}
+ finally{if(revision===rev)$('excel').disabled=false}
+};
+if(matchMedia('(max-width:760px)').matches){$('help').open=false;document.querySelector('section').append($('help'))}
+start(true);
+</script>
+</html>
